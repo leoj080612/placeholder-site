@@ -1,0 +1,19 @@
+name: Deploy site to Excalibase
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: read
+concurrency: excalibase-site-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Excalibase
+        env:
+          EXCALIBASE_DEPLOY_TOKEN: ${{ secrets.EXCALIBASE_DEPLOY_TOKEN }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          tar czf site.tgz index.html
+          curl --fail-with-body -sS -X POST "https://app.excalibase.io/api/projects/proj-tv032g5815/sites/c159f747-56f9-43af-95f1-0e297c1d6cf3/deploy?label=$COMMIT_SHA" -H "Authorization: Bearer $EXCALIBASE_DEPLOY_TOKEN" -H "Content-Type: application/gzip" --data-binary @site.tgz
